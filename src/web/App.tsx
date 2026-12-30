@@ -47,13 +47,17 @@ export function App() {
     try {
       const conversion = await convert(km);
       setOutcome({ kind: 'converted', conversion });
-      setRows((current) => [conversion, ...current].slice(0, MAX_ROWS));
-      void loadList();
+      // A list that was loading meanwhile may hold the new conversion already.
+      setRows((current) =>
+        [conversion, ...current.filter((row) => row.id !== conversion.id)].slice(0, MAX_ROWS),
+      );
     } catch (error) {
       setOutcome({ kind: 'failed', message: messageOf(error) });
     } finally {
       converting.current = false;
     }
+    // After a failure too: the answer may be lost although the conversion was stored.
+    void loadList();
   }
 
   return (

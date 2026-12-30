@@ -340,3 +340,34 @@ it('keeps at most ten rows', async () => {
   expect(rows().join()).toContain('108 km');
   expect(rows().join()).not.toContain('109 km');
 });
+
+it('shows a conversion once when a list already holds it', async () => {
+  const user = userEvent.setup();
+  const firstLoad = later();
+  const post = later();
+  const api = fakeApi({ gets: [firstLoad.answer, serverError], posts: [post.answer] });
+  render(<App />);
+  await user.type(field(), '12.5{Enter}');
+  firstLoad.resolve(Response.json([converted, older]));
+  await waitFor(() => expect(rows()).toHaveLength(2));
+
+  post.resolve(Response.json(converted, { status: 201 }));
+  expect(await screen.findByRole('status')).toHaveTextContent('12.5 km = 7.77 miles');
+  await waitFor(() => expect(api.listRequests()).toBe(2));
+  await settled();
+
+  expect(rows()).toHaveLength(2);
+});
+
+it('shows a stored conversion whose answer was lost', async () => {
+  const user = userEvent.setup();
+  const lost: Answer = () => Promise.reject(new TypeError('connection lost'));
+  fakeApi({ gets: [list(older), list(converted, older)], posts: [lost] });
+  render(<App />);
+  await waitFor(() => expect(rows()).toHaveLength(1));
+
+  await user.type(field(), '12.5{Enter}');
+
+  expect(await screen.findByRole('alert')).toBeVisible();
+  await waitFor(() => expect(rows()).toHaveLength(2));
+});
