@@ -12,6 +12,18 @@ export default defineConfig({
           restoreMocks: true,
         },
       },
+      {
+        test: {
+          name: 'integration',
+          include: ['test/**/*.test.ts'],
+          globalSetup: ['test/global-setup.ts'],
+          // The files share one database.
+          fileParallelism: false,
+          // A reset runs the Prisma CLI twice.
+          testTimeout: 60_000,
+          restoreMocks: true,
+        },
+      },
     ],
   },
 });

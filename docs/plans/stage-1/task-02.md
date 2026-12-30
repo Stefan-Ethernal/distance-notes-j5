@@ -52,26 +52,30 @@ empties it. API tests run against a real, separate database and are part of the 
 | S9 | interaction | Given `DATABASE_URL`, when the tests run, then that database has the same tables and row counts before and after a reset and an insert | test `uses a database of its own` in `test/database.test.ts` (red at Step 5) |
 | S10 | negative | Given no `DATABASE_URL`, when the server or `pnpm db:reset` starts, then it exits non-zero and names the variable | live: `env -u DATABASE_URL node scripts/db-reset.ts; echo $?` and the same for `node dist/server/main.js` → each a message with `DATABASE_URL`, then `1` |
 | S11 | interaction | Given the smoke tests of task 01, when the full gate runs, then they pass against `<name>_e2e` | live: `pnpm check:full`, then the `psql` line of Verify → exit 0, then `conversion` |
+| S12 (round 0) | happy | Given `"999999.99"`, `"0"` and `"007"`, when posted and then listed, then `km` is as sent and `miles` is `"621370.99"`, `"0.00"` and `"4.35"` in both answers | test `stores the smallest and largest values` (red at Step 5) |
+| S13 (round 0) | negative | Given a JSON body over the parser's 100 kB limit, when posted, then 413 `PAYLOAD_TOO_LARGE` in the `ApiError` shape, and nothing is stored | test `refuses an oversized body` (red at Step 5) |
+| S14 (round 0) | negative | Given a running application with an idle pooled connection, when PostgreSQL ends that connection, then the process stays up and a later `GET` answers 200 | test `survives a lost database connection` (red at Step 5) |
+| S15 (round 0) | interaction | Given a client still connected to `<name>_test`, when `prepareDatabase('test')` runs, then it succeeds and the table is empty; the test runs last or reconnects | test `recreates a database that is in use` in `test/database.test.ts` (red at Step 5) |
 
 ## Steps
 
-- [ ] **Step 1: Add Prisma.** `pnpm add` the seven packages of the index's Facts row "Newest Prisma"
+- [x] **Step 1: Add Prisma.** `pnpm add` the seven packages of the index's Facts row "Newest Prisma"
   that run in production (`prisma` itself and `@types/pg` as development packages; `pg` and
   `temporal-polyfill` at runtime), the `@prisma/orm-*` ones pinned to one exact release. Expected:
   exit 0; `allowBuilds` names any script pnpm reports.
 
-- [ ] **Step 2: Write the contract and the configuration.** Model `Conversion`, table `conversion`:
+- [x] **Step 2: Write the contract and the configuration.** Model `Conversion`, table `conversion`:
   `id` `Int @id @default(autoincrement())`; `km` `String(storage: varchar, length: 9)`; `miles`
   `Decimal(precision: 8, scale: 2, as: string)`; `createdAt` `DateTime @default(now())`.
   `prisma.config.ts` has the shape `prisma orm init` writes, without `dotenv`. Script `db:emit` =
   `prisma contract emit`. Command: `pnpm db:emit`. Expected: `Emitted contract.json and
   contract.d.ts`.
 
-- [ ] **Step 3: Plan the migration.** Command: `pnpm exec prisma migration plan --name
+- [x] **Step 3: Plan the migration.** Command: `pnpm exec prisma migration plan --name
   create-conversion`. Expected: a DDL preview with one `CREATE TABLE "public"."conversion"` and new
   files under `migrations/`. Commit them as generated.
 
-- [ ] **Step 4: Write the failing tests.** S1–S7 in `test/conversions.api.test.ts` with
+- [x] **Step 4: Write the failing tests.** S1–S7 in `test/conversions.api.test.ts` with
   `@nestjs/testing` and `supertest` through `configureApp`; S7 replaces the database provider with
   one that rejects. S8 and S9 in `test/database.test.ts`. `test/global-setup.ts` calls
   `prepareDatabase('test')` and gives the tests that URL as `DATABASE_URL`; it passes the original URL on through Vitest's `provide`, so
@@ -79,10 +83,10 @@ empties it. API tests run against a real, separate database and are part of the 
   do not run in parallel, because they share it. Scripts: `test:integration` =
   `vitest run --project integration`, and `check:full` runs it after `build`.
 
-- [ ] **Step 5: Run them and see them fail.** `pnpm test:integration`. Expected: failures because
+- [x] **Step 5: Run them and see them fail.** `pnpm test:integration`. Expected: failures because
   `scripts/database.ts` and the routes do not exist.
 
-- [ ] **Step 6: Implement the database scripts.** `resetSchema(url)` drops the schemas `public` and
+- [x] **Step 6: Implement the database scripts.** `resetSchema(url)` drops the schemas `public` and
   `prisma` if they exist, runs `prisma db migrate --no-advance-ref` and `prisma db verify` as child
   processes without a shell, with the URL in their environment and never on the command line, and
   fails when either fails. `prepareDatabase(suffix)` derives the name from `DATABASE_URL`, refuses a
@@ -92,21 +96,21 @@ empties it. API tests run against a real, separate database and are part of the 
   starts `dist/server/main.js` with that URL, passing on signals; Playwright uses it as its server
   command. No script prints a URL. Command: `pnpm test:integration`. Expected: S8 and S9 pass.
 
-- [ ] **Step 7: Implement the routes.** The database client is a provider behind an injection token
+- [x] **Step 7: Implement the routes.** The database client is a provider behind an injection token
   and is closed on shutdown; without `DATABASE_URL` the server exits with 1 and names the variable. The service validates nothing; the controller checks `isValidKm` on the
   untyped body. `ApiErrorFilter`, registered in `configureApp`, turns every error into `ApiError`:
   400 is `VALIDATION_ERROR` (body-parser errors included), 404 `NOT_FOUND`, any other client error
   keeps its status with a code derived from it, everything else is 500, logged. A missing body or
   any content type other than `application/json` counts as invalid. Command: `pnpm test:integration`. Expected: S1–S9 pass.
 
-- [ ] **Step 8: Extend CI and the documents.** Job `check` gets a `postgres` service: the image of
+- [x] **Step 8: Extend CI and the documents.** Job `check` gets a `postgres` service: the image of
   the index's Facts, `POSTGRES_HOST_AUTH_METHOD: trust` (so no password is committed), a health
   check, port 5432, and `DATABASE_URL: postgresql://postgres@localhost:5432/app` with
   `POSTGRES_DB: app`. After the gate, one step runs `pnpm db:emit` and `git diff --exit-code`, so a
   stale generated contract fails. Update `CLAUDE.md` and `.env.example`. Command: `pnpm check:full`.
   Expected: exit 0.
 
-- [ ] **Step 9: Commit.** Stage the files of Touches by path.
+- [x] **Step 9: Commit.** Stage the files of Touches by path.
 
   ```bash
   git commit -m "feat(api): store and list conversions"

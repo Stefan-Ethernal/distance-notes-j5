@@ -1,7 +1,12 @@
+import { STATUS_CODES } from 'node:http';
 import { Catch, HttpException, Logger } from '@nestjs/common';
 import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import type { Response } from 'express';
 import type { ApiError } from '../shared/api.js';
+
+/** Every 400 is about `km`: it is the only input the API takes. */
+const INVALID_KM =
+  'km must be a string with 1 to 6 digits and at most 2 decimals, for example "12.5".';
 
 /** Answers every error as `{code, message}`, without internals. */
 @Catch()
@@ -24,11 +29,20 @@ export class ApiErrorFilter implements ExceptionFilter {
 
 function toApiError(exception: unknown): { status: number; body: ApiError } {
   const status = exception instanceof HttpException ? exception.getStatus() : 500;
+  if (status === 400) {
+    return { status, body: { code: 'VALIDATION_ERROR', message: INVALID_KM } };
+  }
   if (status === 404) {
-    return { status, body: { code: 'NOT_FOUND', message: 'There is nothing at this address.' } };
+    return { status, body: { code: 'NOT_FOUND', message: 'Not found.' } };
   }
-  if (status >= 400 && status < 500) {
-    return { status, body: { code: 'VALIDATION_ERROR', message: 'The request is not valid.' } };
+  if (status > 400 && status < 500) {
+    const reason = STATUS_CODES[status] ?? 'Request refused';
+    // "Payload Too Large" becomes PAYLOAD_TOO_LARGE.
+    const code = reason.toUpperCase().replaceAll(/[^A-Z]+/g, '_');
+    return { status, body: { code, message: `${reason}.` } };
   }
-  return { status: 500, body: { code: 'INTERNAL_ERROR', message: 'Something went wrong.' } };
+  return {
+    status: 500,
+    body: { code: 'INTERNAL_ERROR', message: 'Something went wrong. Try again.' },
+  };
 }

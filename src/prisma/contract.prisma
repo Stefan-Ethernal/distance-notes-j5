@@ -1,0 +1,15 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Conversion {
+  id        Int                                        @id @default(autoincrement())
+  km        String(storage: varchar, length: 9)
+  miles     Decimal(precision: 8, scale: 2, as: string)
+  createdAt DateTime                                   @default(now())
+
+  @@map("conversion")
+}

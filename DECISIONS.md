@@ -22,3 +22,5 @@ end of the table.
 | GitHub ruleset | Not applied; the pull requests keep to it anyway | Leave it; apply it | It is a repository setting the brief does not ask for; `REPORT.md` names it |
 | Silent server | The screen gives up on a request after 10 seconds and says so | 10 seconds; wait as long as the browser does | Without a limit the button would stay on "Converting…" for minutes |
 | Failed list reload | After a conversion the new row stays and no error shows, unless the list never loaded | Keep quiet; show an error | The conversion worked and its row is on screen, so an error would only confuse |
+| Test database in use | Recreating `<name>_test` or `<name>_e2e` ends the connections to it | End them; fail | A forgotten client would block every later test run, and these databases hold nothing worth keeping |
+| Other client errors | They keep their status, with a code made from its name (413 is `PAYLOAD_TOO_LARGE`) | Keep the status; answer them all as 400 | The client can tell a body that is too large from an invalid `km` |
