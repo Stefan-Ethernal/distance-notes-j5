@@ -6,7 +6,10 @@ const baseURL = `http://localhost:${port}`;
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: Boolean(process.env['CI']),
-  use: { baseURL },
+  // The tests share one database.
+  workers: 1,
+  reporter: 'list',
+  use: { baseURL, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     // Recreates the database <name>_e2e first, then starts dist/server/main.js on it.

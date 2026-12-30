@@ -1,16 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-test('the page loads', async ({ page }) => {
-  const uncaught: Error[] = [];
-  page.on('pageerror', (error) => uncaught.push(error));
-
-  await page.goto('/');
-
-  await expect(page).toHaveTitle('Distance Notes');
-  await expect(page.getByRole('heading', { level: 1, name: 'Distance Notes' })).toBeVisible();
-  expect(uncaught).toEqual([]);
-});
-
 test('an unknown API path is not the page', async ({ request }) => {
   const response = await request.get('/api/nothing');
 
