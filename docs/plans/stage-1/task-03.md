@@ -44,21 +44,25 @@ All tests are in `src/web/App.test.tsx` with `fetch` faked, unless named otherwi
 | S8 | negative | Given an error or a result on screen, when the next conversion succeeds or fails, then the old message or result is gone | test `clears the previous outcome` (red at Step 2) |
 | S9 | interaction | Given a value with spaces around it, when converted, then the shared rule accepts the trimmed value and the request carries it trimmed | test `trims spaces` (red at Step 2) |
 | S10 | negative | Given a conversion that succeeds and a list reload that fails, when both have answered, then the result shows and the new conversion is first in the list | test `keeps the new row when the reload fails` (red at Step 2) |
+| S11 (round 0) | negative | Given a request the server never answers, when 10 seconds pass, then `convert` and `listConversions` reject with a message for the user | test `gives up on a request without an answer` in `src/web/api.test.ts`, with time controlled by the test (red at Step 2) |
+| S12 (round 0) | negative | Given a conversion in progress, when Enter is pressed in the field, then no second request is sent | test `does not convert twice with Enter` (red at Step 2) |
+| S13 (round 0) | negative | Given a first list load that failed, when a conversion succeeds and its reload fails too, then the new row shows and the load error with `Try again` stays; when a reload succeeds, the error goes | test `keeps the list error until a load succeeds` (red at Step 2) |
+| S14 (round 0) | negative | Given 10 rows, when a conversion succeeds and the reload fails, then the list has 10 rows, the new one first and the oldest gone | test `keeps at most ten rows` (red at Step 2) |
 
 ## Steps
 
-- [ ] **Step 1: Write the failing tests of S1–S10.** Task 01 installed every package this task needs; the
+- [x] **Step 1: Write the failing tests of S1–S10.** Task 01 installed every package this task needs; the
   package file belongs to task 02 in this wave. The tests find elements by role and
   label, use user-event, and wait for what the user sees, never for a fixed time.
 
-- [ ] **Step 2: Run them and see them fail.** `pnpm test`. Expected: every new test fails; those of
+- [x] **Step 2: Run them and see them fail.** `pnpm test`. Expected: every new test fails; those of
   task 01 pass.
 
-- [ ] **Step 3: Implement the requests.** `src/web/api.ts` maps every failure to one short message:
+- [x] **Step 3: Implement the requests.** `src/web/api.ts` maps every failure to one short message:
   the API's own message for a 400, otherwise a fixed text that says the conversion or the list could
   not be loaded and to try again.
 
-- [ ] **Step 4: Implement the screen.** `App` holds the state; the form and the list are separate
+- [x] **Step 4: Implement the screen.** `App` holds the state; the form and the list are separate
   components. The field is `type="text"` with `inputmode="decimal"` (a number field drops invalid
   text and accepts `1e3`), a visible label, a hint with the accepted range, and `aria-invalid` and
   `aria-describedby` for its error. The result is an element with `role="status"` that is always in
@@ -68,12 +72,12 @@ All tests are in `src/web/App.test.tsx` with `fetch` faked, unless named otherwi
   under the heading `Last 10 conversions` with a `<time>` in the user's own format, and shows a
   loading text until the first answer. Command: `pnpm test`. Expected: S1–S10 pass.
 
-- [ ] **Step 5: Style it.** One centred column, system fonts, light and dark through
+- [x] **Step 5: Style it.** One centred column, system fonts, light and dark through
   `prefers-color-scheme`, visible focus, text contrast of at least 4.5:1, targets of at least 44 px,
   no sideways scrolling at 320 px. No styling package. Command: `E2E_PORT=3103 pnpm check:full`.
   Expected: exit 0.
 
-- [ ] **Step 6: Commit.** Stage the files of Touches by path.
+- [x] **Step 6: Commit.** Stage the files of Touches by path.
 
   ```bash
   git commit -m "feat(web): add the conversion screen"
