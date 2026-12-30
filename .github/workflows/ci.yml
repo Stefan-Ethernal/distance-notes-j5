@@ -95,7 +95,16 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      # The runner image has the libraries Chromium needs, so no --with-deps: its package mirror adds
+      # a way to hang. A download that hangs is stopped and tried again.
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: |
+          for attempt in 1 2 3; do
+            if timeout 90 pnpm exec playwright install chromium; then exit 0; fi
+            echo "::warning::Installing Chromium failed (attempt $attempt)"
+          done
+          exit 1
       - run: pnpm check:full
       - name: The generated Prisma contract is up to date
         run: |
