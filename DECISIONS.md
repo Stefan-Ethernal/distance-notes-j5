@@ -20,3 +20,5 @@ end of the table.
 | Test databases | Separate `<name>_test` and `<name>_e2e`, recreated per run | Separate databases; the database of `DATABASE_URL` | Tests would erase the rows of `DATABASE_URL` |
 | Lint | oxlint and Prettier | oxlint; ESLint with `typescript-eslint` | `typescript-eslint` accepts TypeScript below 6.1 only, and the project uses TypeScript 7 |
 | GitHub ruleset | Not applied; the pull requests keep to it anyway | Leave it; apply it | It is a repository setting the brief does not ask for; `REPORT.md` names it |
+| Test database in use | Recreating `<name>_test` or `<name>_e2e` ends the connections to it | End them; fail | A forgotten client would block every later test run, and these databases hold nothing worth keeping |
+| Other client errors | They keep their status, with a code made from its name (413 is `PAYLOAD_TOO_LARGE`) | Keep the status; answer them all as 400 | The client can tell a body that is too large from an invalid `km` |
