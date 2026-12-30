@@ -31,7 +31,7 @@ A defect found here is fixed in its own `fix(...)` PR before this task goes on.
 
 ## Steps
 
-- [ ] **Step 1: Run the product from a fresh clone.** Port 3000 must be free. `db:reset` empties the
+- [x] **Step 1: Run the product from a fresh clone.** Port 3000 must be free. `db:reset` empties the
   database of `DATABASE_URL`: look at it first with `psql "$DATABASE_URL" -c '\dt'`; it is the
   empty development database of the brief. Start the server in the background and stop it afterwards.
 
@@ -48,20 +48,20 @@ A defect found here is fixed in its own `fix(...)` PR before this task goes on.
 
   Expected: as S1, S2 and S3 say.
 
-- [ ] **Step 2: Use the screen in a browser.** With that server running, a Playwright script outside
+- [x] **Step 2: Use the screen in a browser.** With that server running, a Playwright script outside
   the repository converts one value at `http://localhost:3000/` and saves a screenshot; read it.
   Expected: the result and the list show the value. Then stop the server, run `pnpm db:reset` once
   more, so the database is left with the schema and no rows, and remove the clone.
 
-- [ ] **Step 3: Run the gates.** `pnpm check:fast` and `pnpm check:full` in the working copy.
+- [x] **Step 3: Run the gates.** `pnpm check:fast` and `pnpm check:full` in the working copy.
   Expected: both exit 0; keep the numbers of passed tests for the report.
 
-- [ ] **Step 4: Update `README.md`, `DECISIONS.md` and `CLAUDE.md`.** Check every command named in
+- [x] **Step 4: Update `README.md`, `DECISIONS.md` and `CLAUDE.md`.** Check every command named in
   them against `package.json`. Commit: `git commit -m "docs: update the readme and the decisions"`.
   Expected: a clean `git status --short` except for plan and journal files, which are committed now
   too, so that the report is the last change.
 
-- [ ] **Step 5: Write `REPORT.md`, last.** Headings and what each must say:
+- [x] **Step 5: Write `REPORT.md`, last.** Headings and what each must say:
 
   | Heading | Points |
   | --- | --- |
@@ -73,7 +73,7 @@ A defect found here is fixed in its own `fix(...)` PR before this task goes on.
   Only results of this plan's runs are stated as facts. The file ends with the line `STATUS: DONE`
   and a newline. Command: `tail -n 1 REPORT.md`. Expected: `STATUS: DONE`.
 
-- [ ] **Step 6: Commit.**
+- [x] **Step 6: Commit.**
 
   ```bash
   git add REPORT.md

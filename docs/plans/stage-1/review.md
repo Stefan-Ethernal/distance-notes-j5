@@ -21,6 +21,11 @@ None is needed for the plan to finish. Afterwards, the owner may:
 
 - [ ] Apply `.github/rulesets/main.json` to the repository, which is a change of settings.
 
+- [x] Flaky check, seen once: on 2026-12-30 the CI job `check` hung in `playwright install --with-deps
+  chromium` on the `main` run 52757605531, until its time limit of 15 minutes; the step had passed on
+  every pull request. The token here may not cancel or restart runs. Pull request 7 limits and
+  repeats the step.
+
 ## Critic findings
 
 | # | Severity | File and step | Finding | Decision |

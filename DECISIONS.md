@@ -24,3 +24,6 @@ end of the table.
 | Failed list reload | After a conversion the new row stays and no error shows, unless the list never loaded | Keep quiet; show an error | The conversion worked and its row is on screen, so an error would only confuse |
 | Test database in use | Recreating `<name>_test` or `<name>_e2e` ends the connections to it | End them; fail | A forgotten client would block every later test run, and these databases hold nothing worth keeping |
 | Other client errors | They keep their status, with a code made from its name (413 is `PAYLOAD_TOO_LARGE`) | Keep the status; answer them all as 400 | The client can tell a body that is too large from an invalid `km` |
+| Answer lost on the way | After a failed conversion the list is loaded again | Load again; only say that it failed | The conversion may be stored although the answer never arrived |
+| Security headers | Nest's defaults, without `upgrade-insecure-requests` | Defaults; none; all of them | The application is served over plain HTTP, where that directive makes browsers look for its files over HTTPS |
+| Shared list | One list for everybody, named as a gap in `REPORT.md` | One list; a list per browser | The brief asks for "the last 10 conversions" and names no users |
