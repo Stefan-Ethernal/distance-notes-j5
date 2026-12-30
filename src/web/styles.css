@@ -1,0 +1,229 @@
+:root {
+  color-scheme: light dark;
+  --page: #f4f6f5;
+  --surface: #ffffff;
+  --text: #17211e;
+  --muted: #54625d;
+  --line: #dce3e0;
+  --field-line: #75857f;
+  --accent: #0b6b57;
+  --accent-hover: #08513f;
+  --on-accent: #ffffff;
+  --result: #e6f2ee;
+  --error: #a8261c;
+  --error-surface: #fdeeec;
+
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--page);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111816;
+    --surface: #1a2320;
+    --text: #e8eeec;
+    --muted: #a3b2ac;
+    --line: #2e3b36;
+    --field-line: #7a8c85;
+    --accent: #6fd3b8;
+    --accent-hover: #93e2cc;
+    --on-accent: #0a2a22;
+    --result: #1e332d;
+    --error: #ffb1a8;
+    --error-surface: #3a201d;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 6vw, 4rem) 1rem 3rem;
+}
+
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+header {
+  margin-bottom: 1.75rem;
+}
+
+header p {
+  margin-top: 0.375rem;
+}
+
+header p,
+.hint,
+.note,
+time {
+  color: var(--muted);
+}
+
+.card {
+  margin-bottom: 2.5rem;
+  padding: clamp(1rem, 5vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+input,
+button {
+  min-height: 3rem;
+  border-radius: 0.625rem;
+  font: inherit;
+}
+
+input {
+  flex: 1 1 11rem;
+  min-width: 0;
+  padding: 0 0.875rem;
+  border: 1px solid var(--field-line);
+  color: inherit;
+  background: var(--surface);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+button {
+  /* Wide enough for "Converting…", so nothing moves when the text changes. */
+  flex: 0 1 auto;
+  min-width: 8.5rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 26rem) {
+  .entry button {
+    flex-basis: 100%;
+  }
+}
+
+button:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+button.secondary {
+  color: var(--accent);
+  background: transparent;
+}
+
+button.secondary:hover {
+  color: var(--accent-hover);
+}
+
+button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hint {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.error {
+  margin-top: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.625rem;
+  color: var(--error);
+  background: var(--error-surface);
+}
+
+.result:not(:empty) {
+  margin-top: 1.25rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.625rem;
+  background: var(--result);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.result strong {
+  white-space: nowrap;
+}
+
+ol {
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.conversion {
+  font-variant-numeric: tabular-nums;
+}
+
+time {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.list-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+}
