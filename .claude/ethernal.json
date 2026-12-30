@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
+  "gates": {
+    "fast": {"run": "pnpm check:fast"},
+    "full": {"run": "pnpm check:full"}
+  },
+  "sourceGlobs": ["src/**", "scripts/**", "test/**", "e2e/**"],
   "authGlobs": [
     "**/auth/**",
     "**/*auth*",
