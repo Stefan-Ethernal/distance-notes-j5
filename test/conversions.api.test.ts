@@ -179,6 +179,17 @@ test('answers an unknown path as not found', async () => {
   expect(response.body).toEqual({ code: 'NOT_FOUND', message: 'Not found.' });
 });
 
+test('sends security headers', async () => {
+  for (const path of ['/', '/api/conversions']) {
+    const { headers } = await request(app.getHttpServer()).get(path);
+
+    expect(headers['content-security-policy'], path).toContain("default-src 'self'");
+    expect(headers['content-security-policy'], path).not.toContain('upgrade-insecure-requests');
+    expect(headers['x-content-type-options'], path).toBe('nosniff');
+    expect(headers['x-powered-by'], path).toBeUndefined();
+  }
+});
+
 test('survives a lost database connection', async () => {
   const uncaught = vi.fn();
   process.on('uncaughtException', uncaught);

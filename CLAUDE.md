@@ -39,7 +39,7 @@ Distance Notes converts kilometres to miles and remembers what was converted. `d
 - `pnpm test:integration`: API and database tests; recreates `<name>_test`
 - `pnpm test:e2e`: Playwright tests; needs a build and, once, `pnpm exec playwright install chromium`
 - Schema change: edit `src/prisma/contract.prisma`, then `pnpm db:emit` and
-  `pnpm exec prisma migration plan --name <slug>`; commit the generated files
+  `PRISMA_DISABLE_TELEMETRY=1 pnpm exec prisma migration plan --name <slug>`; commit the generated files
 - `pnpm check:fast`: lint, format check, typecheck and unit tests
 - `pnpm check:full`: the fast gate, the build, the integration and the Playwright tests
 

@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import { Client } from 'pg';
 import { afterEach, expect, inject, test, vi } from 'vitest';
 import { prepareDatabase, resetSchema } from '../scripts/database.ts';
@@ -81,4 +82,30 @@ test('recreates a database that is in use', async () => {
   expect(url === inject('testDatabaseUrl')).toBe(true);
   expect(lost).toHaveBeenCalled();
   expect(await withClient(url, countConversions)).toBe(0);
+});
+
+// Port 1 answers nothing, so a missing check cannot drop a database.
+test.each([
+  ['no database name', 'postgresql://user:dummy-secret@127.0.0.1:1/', 'must name a database'],
+  [
+    'a name that PostgreSQL would cut back to itself',
+    `postgresql://user:dummy-secret@127.0.0.1:1/${'n'.repeat(63)}`,
+    'must name a database',
+  ],
+  ['an unreadable URL', 'postgresql://user:dummy-secret@127.0.0.1:port/app', 'not a valid URL'],
+])('refuses to prepare a database: %s', async (_case, url, message) => {
+  vi.stubEnv('DATABASE_URL', url);
+
+  const error: unknown = await prepareDatabase('test').catch((reason: unknown) => reason);
+
+  expect(error).toBeInstanceOf(Error);
+  expect(String(error)).toContain(message);
+  expect(inspect(error)).not.toContain('dummy-secret');
+});
+
+test('refuses to prepare a database with another suffix', async () => {
+  vi.stubEnv('DATABASE_URL', 'postgresql://user@127.0.0.1:1/app');
+
+  // @ts-expect-error: the type allows only 'test' and 'e2e'.
+  await expect(prepareDatabase('live')).rejects.toThrow('"test" or "e2e"');
 });
