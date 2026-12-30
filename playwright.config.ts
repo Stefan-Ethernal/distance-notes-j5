@@ -9,7 +9,8 @@ export default defineConfig({
   use: { baseURL },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'node dist/server/main.js',
+    // Recreates the database <name>_e2e first, then starts dist/server/main.js on it.
+    command: 'node scripts/e2e-server.ts',
     url: baseURL,
     env: { PORT: port },
     reuseExistingServer: false,
