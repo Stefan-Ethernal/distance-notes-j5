@@ -352,7 +352,9 @@ it('shows a conversion once when a list already holds it', async () => {
   await waitFor(() => expect(rows()).toHaveLength(2));
 
   post.resolve(Response.json(converted, { status: 201 }));
-  expect(await screen.findByRole('status')).toHaveTextContent('12.5 km = 7.77 miles');
+  await waitFor(() =>
+    expect(screen.getByRole('status')).toHaveTextContent('12.5 km = 7.77 miles'),
+  );
   await waitFor(() => expect(api.listRequests()).toBe(2));
   await settled();
 
