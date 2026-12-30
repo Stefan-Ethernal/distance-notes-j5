@@ -1,0 +1,9 @@
+docs/
+.claude/
+.github/
+*.md
+pnpm-lock.yaml
+dist/
+migrations/
+src/prisma/contract.json
+src/prisma/contract.d.ts

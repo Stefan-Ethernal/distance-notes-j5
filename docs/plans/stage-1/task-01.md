@@ -14,7 +14,7 @@ database access yet.
   `tsconfig.server.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`,
   `.oxlintrc.json`, `.prettierrc.json`, `.prettierignore`
 - Create: `src/shared/conversion.ts`, `src/shared/conversion.test.ts`, `src/shared/api.ts`
-- Create: `src/server/main.ts`, `src/server/app.ts`, `src/server/app.module.ts`
+- Create: `src/server/api-error.filter.ts`, `src/server/main.ts`, `src/server/app.ts`, `src/server/app.module.ts`
 - Create: `src/web/index.html`, `src/web/main.tsx`, `src/web/App.tsx`, `src/web/App.test.tsx`,
   `src/web/test-setup.ts`
 - Create: `e2e/smoke.spec.ts`, `DECISIONS.md`
@@ -45,10 +45,13 @@ export function kmToMiles(km: string): string; // two decimals, half up; RangeEr
 | S5 | negative | Given the running server, when `/api/nothing` is requested, then 404 and JSON, never the page | test `an unknown API path is not the page` in `e2e/smoke.spec.ts` (red at Step 3) |
 | S6 | interaction | Given the core push gate, when it reads `.claude/ethernal.json`, then it finds both gates | live: `python3 -c "import json;print(json.load(open('.claude/ethernal.json'))['gates'])"` → `{'fast': {'run': 'pnpm check:fast'}, 'full': {'run': 'pnpm check:full'}}` |
 | S7 | interaction | Given a fresh checkout on a CI runner, when `ci.yml` runs, then `check` passes and `ci-ok` depends on it | live: `gh pr checks <number>` → `check`, `ci-ok` and `pr-title` pass |
+| S8 (round 0) | negative | Given the JSON number `12.5` and the array `["12.5"]`, when checked, then `isValidKm` is false for both and `kmToMiles` throws `RangeError` | test `refuses non-strings that read as a valid value` in `src/shared/conversion.test.ts` (red at Step 3) |
+| S9 (round 0) | negative | Given the running server, when `/api/nothing` is requested, then the 404 body is exactly `{code, message}` with `code` `NOT_FOUND` | test `an unknown API path is not the page` in `e2e/smoke.spec.ts` (red at Step 3) |
+| S10 (round 0) | negative | Given `PORT` set to an empty string, when the server starts, then it listens on 3000 | live, after a build and with port 3000 free: `PORT= node dist/server/main.js`, then `curl -i http://localhost:3000/` → 200 |
 
 ## Steps
 
-- [ ] **Step 1: Set up the package.** Private ESM package, `packageManager` `pnpm@12.31.0`,
+- [x] **Step 1: Set up the package.** Private ESM package, `packageManager` `pnpm@12.31.0`,
   `engines.node` `>=24`. Runtime packages: `@nestjs/core`, `@nestjs/common`,
   `@nestjs/platform-express`, `reflect-metadata`, `rxjs`, `react`, `react-dom`. Development:
   `typescript`, `vite`, `@vitejs/plugin-react`, `vitest`, `jsdom`, `@testing-library/react`,
@@ -58,7 +61,7 @@ export function kmToMiles(km: string): string; // two decimals, half up; RangeEr
   0; when pnpm reports ignored build scripts, name exactly those under `allowBuilds` in
   `pnpm-workspace.yaml` and run it again.
 
-- [ ] **Step 2: Configure the tools.** `tsconfig.json` checks everything without output: `strict`,
+- [x] **Step 2: Configure the tools.** `tsconfig.json` checks everything without output: `strict`,
   `noUncheckedIndexedAccess`, `module` `preserve`, `moduleResolution` `bundler`, `jsx` `react-jsx`,
   both decorator options, `allowImportingTsExtensions`, `noEmit`, and `types` `["node", "vite/client"]`
   (without the latter TypeScript 7 refuses the style import of task 03). `tsconfig.server.json` emits
@@ -83,25 +86,26 @@ export function kmToMiles(km: string): string; // two decimals, half up; RangeEr
   `reuseExistingServer: false`. Command: `pnpm exec playwright test --list`. Expected: the
   configuration loads; "no tests found" is fine here.
 
-- [ ] **Step 3: Write the failing tests and see them fail.** S1–S3 in
+- [x] **Step 3: Write the failing tests and see them fail.** S1–S3 in
   `src/shared/conversion.test.ts`, the heading in `src/web/App.test.tsx`, S4 and S5 in
   `e2e/smoke.spec.ts`. Commands: `pnpm test`, then `pnpm build; pnpm test:e2e`. Expected: both fail
   because the modules and the server do not exist.
 
-- [ ] **Step 4: Implement the shared modules, the server and the page.** `kmToMiles` works on whole
+- [x] **Step 4: Implement the shared modules, the server and the page.** `kmToMiles` works on whole
   hundredths as `BigInt`: hundredths × 621371, rounded half up to hundredths of a mile, with no
   `number` arithmetic. `main.ts` creates the application, calls `configureApp` and listens on `PORT`
   or 3000. `configureApp` serves `dist/web`, found relative to the module and not to the current
-  directory, registers the JSON body parser (the application is created with `bodyParser: false`), and
-  enables shutdown hooks. `App` renders the heading only. Commands: `pnpm test`,
+  directory, registers the JSON body parser (the application is created with `bodyParser: false`), registers
+  the error filter (`src/server/api-error.filter.ts`: 404 is `NOT_FOUND`, every body is `{code, message}`;
+  task 02 completes it), and enables shutdown hooks. `App` renders the heading only. Commands: `pnpm test`,
   `pnpm build && pnpm test:e2e`. Expected: S1–S5 pass.
 
-- [ ] **Step 5: Name the gates.** In `.claude/ethernal.json` add
+- [x] **Step 5: Name the gates.** In `.claude/ethernal.json` add
   `"gates": {"fast": {"run": "pnpm check:fast"}, "full": {"run": "pnpm check:full"}}` and
   `"sourceGlobs": ["src/**", "scripts/**", "test/**", "e2e/**"]`, leaving the other keys. Command:
   S6's. Expected: S6's output. Then `pnpm check:full`. Expected: exit 0.
 
-- [ ] **Step 6: Add the CI job.** Job `check` in `ci.yml`, following `.claude/rules/workflows.md`:
+- [x] **Step 6: Add the CI job.** Job `check` in `ci.yml`, following `.claude/rules/workflows.md`:
   `permissions: contents: read`, `timeout-minutes: 15`, `actions/checkout` as pinned in the file with
   `persist-credentials: false`, `pnpm/action-setup` and `actions/setup-node` (Node 24) pinned as in
   the index's Facts, `pnpm install --frozen-lockfile`, `pnpm exec playwright install --with-deps
@@ -109,14 +113,15 @@ export function kmToMiles(km: string): string; // two decimals, half up; RangeEr
   file. Command: `git diff .github/workflows/ci.yml`. Expected: one new job and the longer `needs`
   list. `actionlint` and `zizmor` need Docker here, so CI's `workflow-lint` job runs them.
 
-- [ ] **Step 7: Write the records.** `DECISIONS.md`: one short section or table row per row of the
+- [x] **Step 7: Write the records.** `DECISIONS.md`: one short section or table row per row of the
   index's "Decisions taken while planning", each with decision, options and reason. `CLAUDE.md`: the
   real Stack, one Layout line per top-level directory, the Commands, and the gate lines of
   Verification naming `pnpm check:fast` and `pnpm check:full`. `.env.example`: `PORT=` and
   `E2E_PORT=`. `.gitleaks.toml`: `title = "distance-notes"`, since it names another project.
-  Command: `git status --short`. Expected: only files listed under Touches.
+  Command: `git status --short`. Expected: only files listed under Touches, the
+  journal fragment and plan files.
 
-- [ ] **Step 8: Commit.** Stage the files of Touches by path.
+- [x] **Step 8: Commit.** Stage the files of Touches by path.
 
   ```bash
   git commit -m "build(app): add the skeleton, the conversion rule and the gates"

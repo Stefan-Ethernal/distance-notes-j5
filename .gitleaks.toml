@@ -1,6 +1,6 @@
 # gitleaks configuration, rendered by /core:bootstrap (ethernal core plugin): the default rules.
 # Allow a known false positive by path or pattern, never a real secret (rotate that instead).
-title = "otc-rescue"
+title = "distance-notes"
 
 [extend]
 useDefault = true
