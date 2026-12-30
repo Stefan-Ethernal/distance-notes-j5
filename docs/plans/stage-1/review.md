@@ -21,6 +21,11 @@ None is needed for the plan to finish. Afterwards, the owner may:
 
 - [ ] Apply `.github/rulesets/main.json` to the repository, which is a change of settings.
 
+- [ ] Flaky check, seen once: on 2026-12-30 the CI job `check` hung for over 6 minutes in `playwright
+  install --with-deps chromium` on the `main` run 52757605531; the step had passed on every pull
+  request. The run was cancelled and started again once. If it returns, give the step a time limit
+  or cache the browser.
+
 ## Critic findings
 
 | # | Severity | File and step | Finding | Decision |
